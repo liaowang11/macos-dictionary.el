@@ -176,6 +176,20 @@
       (when (and (processp process) (process-live-p process))
         (delete-process process)))))
 
+;; Plain `clang' can pair Xcode's linker with a newer Command Line Tools SDK.
+(ert-deftest macos-dictionary-recompile-uses-a-matching-compiler-and-sdk ()
+  (let (command)
+    (cl-letf (((symbol-function 'process-file)
+               (lambda (program _in _buffer _display &rest args)
+                 (setq command (cons program args))
+                 0)))
+      (should (equal (macos-dictionary-recompile)
+                     (macos-dictionary--executable-file))))
+    (should (equal (seq-take command 4) '("xcrun" "--sdk" "macosx" "clang")))
+    (should (member (expand-file-name "macos-dictionary.m"
+                                      macos-dictionary--load-directory)
+                    command))))
+
 (ert-deftest macos-dictionary-links-search-for-the-linked-term ()
   (let (searched-word)
     (cl-letf (((symbol-function 'macos-dictionary-search)

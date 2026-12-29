@@ -177,8 +177,9 @@ Set this to nil to hide the header line."
          (source (expand-file-name "macos-dictionary.m"))
          (executable (macos-dictionary--executable-file))
          (status (process-file
-                  "clang" nil "*macos-dictionary-build*" nil
-                  "-O2" "-framework" "CoreServices"
+                  ;; `xcrun' pairs the compiler with an SDK it can link.
+                  "xcrun" nil "*macos-dictionary-build*" nil
+                  "--sdk" "macosx" "clang" "-O2" "-framework" "CoreServices"
                   "-framework" "Foundation"
                   source "-o" executable)))
     (unless (zerop status)
